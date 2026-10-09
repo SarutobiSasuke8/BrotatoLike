@@ -25,4 +25,5 @@ func _draw() -> void:
 func _on_body_entered(body: Node) -> void:
 	if body.is_in_group("enemies"):
 		body.take_damage(damage)
+		AudioManager.play_sfx("hit")
 		queue_free()

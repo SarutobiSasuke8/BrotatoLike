@@ -1,50 +1,67 @@
 # BrotatoLike
 
-A Brotato-inspired top-down survivor game built in **Godot 4** (GL Compatibility renderer).
+A Brotato-inspired top-down arena survivor built in Godot 4.6.
 
-Version 0.1.0. This is a learning project, built to understand how survivor-likes
-hold together underneath the surface: the spawn loop, the auto-firing weapon
-cycle, and the global state that ties a run together.
+Survive waves of enemies. Collect gold and XP. Buy upgrades between waves. Die eventually.
 
-## Current state
+---
 
-An early vertical slice. The core loop runs, but there is no art pass,
-no upgrade shop, and no win condition yet.
+## Status
 
-## Structure
+**Prototype — core loop playable.**
+
+The core loop is complete: spawn → fight → shop → repeat, with a main menu, character select (each character has a starting weapon), pause, settings, game-over and win screens, run history, a local save system and generated sound effects. Still missing: real art assets (enemies, player and weapons are placeholder shapes) and a human-verified balance pass.
+
+See [ROADMAP.md](ROADMAP.md) for what's planned. See [TODO.md](TODO.md) for what's next.
+
+---
+
+## How to Run
+
+1. Install [Godot 4.6](https://godotengine.org/download/)
+2. Open Godot and import `project.godot` from this folder
+3. Press **F5** to run
+
+The game starts directly in the arena. No main menu yet.
+
+---
+
+## How to Play
+
+- **Move:** Arrow keys or WASD
+- **Weapons:** Auto-fire at the nearest enemy — no input needed
+- **Survive** the wave timer (60 seconds per wave)
+- **Shop:** Appears between waves — spend gold on stat upgrades
+- **Death:** Any enemy contact drains health. Zero health = game over.
+
+---
+
+## Project Structure
 
 ```
-scenes/
-  game/     Game.tscn      main scene, spawn loop
-  player/   Player.tscn    movement and health
-  enemies/  Enemy.tscn     chase behaviour
-  weapons/  Weapon.tscn    auto-firing weapon
-            Bullet.tscn    projectile
-scripts/
-  GameState.gd             autoloaded singleton for run state
+scenes/game/      — Arena, wave spawning, shop, HUD (all in Game.gd for now)
+scenes/player/    — Player controller
+scenes/enemies/   — Enemy types (normal, speeder, tank)
+scenes/weapons/   — Weapon + Bullet
+scripts/          — GameState autoload (global run data)
+assets/sounds/    — SFX (empty — placeholder)
+assets/sprites/   — Sprites (empty — placeholder, using _draw() for now)
 ```
 
-## Running it
+---
 
-1. Install [Godot 4.6](https://godotengine.org/download) or later.
-2. Open the project folder in the Godot project manager.
-3. Press F5, or run `scenes/game/Game.tscn` directly.
+## For AI Assistants
 
-No build step and no external dependencies.
+Read [GODOT_PROJECT_GUIDE.md](GODOT_PROJECT_GUIDE.md) and [AGENTS.md](AGENTS.md) before touching any code.
 
-## Controls
+---
 
-| Input | Action |
-|---|---|
-| WASD / arrow keys | Move |
-| (automatic) | Weapons fire on their own cooldown |
+## Tech
 
-## Roadmap
-
-- [ ] Wave progression and scaling difficulty
-- [ ] Between-wave upgrade shop
-- [ ] Additional weapon types
-- [ ] Art and audio pass
+- **Engine:** Godot 4.6
+- **Language:** GDScript (fully typed)
+- **Renderer:** GL Compatibility
+- **Resolution:** 1152×648
 
 ## Licence
 

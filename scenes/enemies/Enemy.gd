@@ -32,6 +32,14 @@ func setup_type(type: String, wave: int) -> void:
 			gold_value = 5
 			body_color = Color(0.45, 0.10, 0.70)
 			body_radius = 20.0
+		"brute":
+			speed = 30.0
+			health = int(160 * hp_scale)
+			damage = int(35 * dmg_scale)
+			xp_value = 25
+			gold_value = 12
+			body_color = Color(0.30, 0.30, 0.32)
+			body_radius = 26.0
 		_:
 			health = int(health * hp_scale)
 			damage = int(damage * dmg_scale)
@@ -46,7 +54,7 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 
 func _physics_process(delta: float) -> void:
-	if player == null:
+	if player == null or not is_instance_valid(player):
 		return
 	velocity = (player.global_position - global_position).normalized() * speed
 	move_and_slide()
@@ -77,6 +85,43 @@ func take_damage(amount: int) -> void:
 		die()
 
 func die() -> void:
+	AudioManager.play_sfx("enemy_death")
+	AudioManager.play_sfx("pickup")
 	GameState.add_xp(xp_value)
 	GameState.add_gold(gold_value)
+	GameState.add_kill()
+	_spawn_death_particles()
+	_trigger_hit_stop()
 	queue_free()
+
+func _spawn_death_particles() -> void:
+	var particles := CPUParticles2D.new()
+	particles.emitting = false
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.amount = 16
+	particles.lifetime = 0.5
+	particles.spread = 180.0
+	particles.initial_velocity_min = 80.0
+	particles.initial_velocity_max = 220.0
+	particles.scale_amount_min = 2.0
+	particles.scale_amount_max = 4.5
+	particles.color = body_color
+	particles.global_position = global_position
+	get_tree().current_scene.add_child(particles)
+	particles.emitting = true
+	var timer := get_tree().create_timer(1.0)
+	timer.timeout.connect(func() -> void:
+		if is_instance_valid(particles):
+			particles.queue_free()
+	)
+
+func _trigger_hit_stop() -> void:
+	# Brief time-slow for kill impact. Skip if already in hit-stop so
+	# many simultaneous kills don't stack into a long freeze.
+	if not is_equal_approx(Engine.time_scale, 1.0):
+		return
+	Engine.time_scale = 0.15
+	# Real-time timer (ignore_time_scale = true) so it self-restores.
+	var t := get_tree().create_timer(0.06, true, false, true)
+	t.timeout.connect(func() -> void: Engine.time_scale = 1.0)

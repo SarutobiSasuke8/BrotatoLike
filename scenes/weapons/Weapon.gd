@@ -22,6 +22,7 @@ func _shoot() -> void:
 		float(GameState.stats.bullet_speed),
 		int(GameState.stats.damage)
 	)
+	AudioManager.play_sfx("shoot")
 
 func _nearest_enemy() -> Node2D:
 	var enemies := get_tree().get_nodes_in_group("enemies")
